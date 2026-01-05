@@ -1,0 +1,98 @@
+[
+  {
+    "id": "anxiety_overview",
+    "topic": "anxiety",
+    "source": "Mental Health Foundation",
+    "text": "Anxiety is a feeling of unease, such as worry or fear, that can be mild or severe. Everyone has feelings of anxiety at some point in their life. For example, you may feel worried and anxious about sitting an exam, or having a medical test or job interview. During times like these, feeling anxious can be perfectly normal. But some people find it hard to control their worries. Their feelings of anxiety are more constant and can often affect their daily lives."
+  },
+  {
+    "id": "anxiety_symptoms",
+    "topic": "anxiety",
+    "source": "NHS UK",
+    "text": "Common symptoms of anxiety include: feeling restless or worried, having trouble concentrating or sleeping, dizziness or heart palpitations, feeling tense or nervous, being unable to relax, needing constant reassurance from others, and tearfulness. Physical symptoms may include a churning feeling in your stomach, feeling light-headed, pins and needles, headaches, backache, faster breathing, and sweating."
+  },
+  {
+    "id": "anxiety_coping_breathing",
+    "topic": "anxiety",
+    "source": "Anxiety UK",
+    "text": "Deep breathing is one of the most effective ways to reduce anxiety. The 4-7-8 breathing technique: 1) Breathe in through your nose for 4 seconds. 2) Hold your breath for 7 seconds. 3) Exhale slowly through your mouth for 8 seconds. 4) Repeat 3-4 times. This activates your parasympathetic nervous system, which calms the body's stress response."
+  },
+  {
+    "id": "anxiety_coping_grounding",
+    "topic": "anxiety",
+    "source": "SAMHSA",
+    "text": "The 5-4-3-2-1 grounding technique helps manage anxiety by focusing on your senses: Identify 5 things you can see, 4 things you can touch, 3 things you can hear, 2 things you can smell, and 1 thing you can taste. This technique helps bring your focus to the present moment and away from anxious thoughts about the future."
+  },
+  {
+    "id": "depression_overview",
+    "topic": "depression",
+    "source": "World Health Organization",
+    "text": "Depression is a common mental disorder. Globally, it affects more than 280 million people. Depression is different from usual mood fluctuations and short-lived emotional responses to challenges in everyday life. Depression can cause the affected person to suffer greatly and function poorly at work, at school, and in the family. At its worst, depression can lead to suicide."
+  },
+  {
+    "id": "depression_symptoms",
+    "topic": "depression",
+    "source": "American Psychiatric Association",
+    "text": "Depression symptoms include: persistent sad, anxious, or empty mood; feelings of hopelessness or pessimism; irritability; feelings of guilt, worthlessness, or helplessness; loss of interest in hobbies and activities; decreased energy or fatigue; moving or talking more slowly; difficulty concentrating, remembering, or making decisions; changes in sleep patterns; appetite and weight changes; thoughts of death or suicide; aches or pains without clear physical cause."
+  },
+  {
+    "id": "depression_treatment",
+    "topic": "depression",
+    "source": "NIMH",
+    "text": "Depression, even the most severe cases, can be treated. The earlier that treatment can begin, the more effective it is. Depression is usually treated with medications, psychotherapy, or a combination of the two. Cognitive Behavioral Therapy (CBT) has been found to be effective in treating depression. It helps people identify and change negative thinking patterns. Antidepressant medications can also be helpful, particularly for moderate to severe depression."
+  },
+  {
+    "id": "depression_self_help",
+    "topic": "depression",
+    "source": "Mind UK",
+    "text": "Self-help strategies for depression: Try to maintain a routine and structure your day. Set small, achievable goals. Stay connected with friends and family, even if you don't feel like it. Exercise regularly - even a short walk can boost your mood. Eat a balanced diet. Try to get enough sleep. Be patient with yourself - recovery takes time. Consider joining a support group to connect with others who understand."
+  },
+  {
+    "id": "stress_overview",
+    "topic": "stress",
+    "source": "American Institute of Stress",
+    "text": "Stress is a natural physical and mental reaction to life experiences. Everyone expresses stress from time to time. Anything from everyday responsibilities like work and family to serious life events such as a new diagnosis, war, or the death of a loved one can trigger stress. For immediate, short-term situations, stress can be beneficial to your health. It can help you cope with potentially serious situations."
+  },
+  {
+    "id": "stress_management",
+    "topic": "stress",
+    "source": "Mayo Clinic",
+    "text": "Effective stress management strategies: 1) Regular physical activity - aim for at least 30 minutes most days. 2) Practice relaxation techniques like deep breathing, meditation, or yoga. 3) Maintain a healthy diet and limit caffeine and alcohol. 4) Get enough sleep - most adults need 7-9 hours. 5) Connect with others - social support is important. 6) Set realistic goals and priorities. 7) Learn to say no to requests that add unnecessary stress."
+  },
+  {
+    "id": "mindfulness_basics",
+    "topic": "mindfulness",
+    "source": "UCLA Mindful Awareness Research Center",
+    "text": "Mindfulness is the practice of paying attention to the present moment without judgment. Research shows that practicing mindfulness can reduce stress, anxiety, and depression while improving focus, sleep, and overall well-being. To start: Find a quiet space, sit comfortably, and focus on your breathing. When your mind wanders (which is normal), gently bring your attention back to your breath. Start with just 5 minutes daily."
+  },
+  {
+    "id": "sleep_hygiene",
+    "topic": "sleep",
+    "source": "Sleep Foundation",
+    "text": "Good sleep hygiene includes: maintaining a consistent sleep schedule (same bedtime and wake time); keeping your bedroom cool, dark, and quiet; avoiding screens for at least 30 minutes before bed; limiting caffeine after noon; avoiding large meals close to bedtime; getting regular exercise (but not too close to bedtime); creating a relaxing bedtime routine; using your bed only for sleep and intimacy."
+  },
+  {
+    "id": "self_care_basics",
+    "topic": "wellness",
+    "source": "Mental Health America",
+    "text": "Self-care encompasses activities we do deliberately to take care of our mental, emotional, and physical health. Good self-care is key to improved mood and reduced anxiety. Categories of self-care include: Physical (sleep, nutrition, exercise), Emotional (setting boundaries, saying no), Social (connecting with others), Spiritual (meditation, nature, purpose), and Professional (taking breaks, setting boundaries at work)."
+  },
+  {
+    "id": "when_to_seek_help",
+    "topic": "professional_help",
+    "source": "NAMI",
+    "text": "Consider seeking professional help when: symptoms persist for more than two weeks; you're unable to function at work, school, or in relationships; you're using alcohol or drugs to cope; you're experiencing panic attacks; you have thoughts of harming yourself or others; loved ones express concern. Mental health professionals can provide diagnosis, therapy, and medication management. Seeking help is a sign of strength, not weakness."
+  },
+  {
+    "id": "therapy_types",
+    "topic": "professional_help",
+    "source": "American Psychological Association",
+    "text": "Common types of therapy include: Cognitive Behavioral Therapy (CBT) - focuses on changing negative thought patterns; Dialectical Behavior Therapy (DBT) - helps manage emotions and improve relationships; Psychodynamic therapy - explores past experiences and unconscious thoughts; Interpersonal therapy - focuses on improving communication and relationships; Group therapy - provides support through shared experiences with others facing similar challenges."
+  },
+  {
+    "id": "social_support",
+    "topic": "relationships",
+    "source": "Harvard Health",
+    "text": "Strong social connections are essential for mental health. Research shows that people with supportive relationships have better mental health outcomes. Ways to strengthen connections: reach out to friends and family regularly, join clubs or groups aligned with your interests, volunteer in your community, consider support groups for specific challenges, practice active listening and empathy in conversations, be willing to ask for help when needed."
+  }
+]
