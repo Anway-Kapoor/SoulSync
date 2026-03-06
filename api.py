@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List
 import sys
+import requests
 from pathlib import Path
 
 # Ensure src is in path
@@ -47,11 +48,20 @@ def get_pipeline():
             config = Config()
             pipeline_instance = ProductionRAGPipeline(config, enable_logging=True)
             
-            # Load knowledge base if available
-            kb_path = Path("data/knowledge_base.json")
-            if kb_path.exists():
-                pipeline_instance.ingest_and_index(str(kb_path))
-                print("✓ Knowledge base loaded")
+            # Primary: Load from PubMed API (real data)
+            try:
+                print("Fetching knowledge base from PubMed API...")
+                num_indexed = pipeline_instance.ingest_and_index("api", source_type="api")
+                print(f"✓ Knowledge base loaded from PubMed API ({num_indexed} chunks)")
+            except Exception as api_err:
+                print(f"⚠ API fetch failed ({api_err}), falling back to JSON...")
+                # Fallback: Load from local JSON
+                kb_path = Path("data/knowledge_base.json")
+                if kb_path.exists():
+                    pipeline_instance.ingest_and_index(str(kb_path))
+                    print("✓ Knowledge base loaded from JSON fallback")
+                else:
+                    print("⚠ No knowledge base available")
             
             print("✓ Pipeline initialized successfully")
         except Exception as e:
@@ -168,6 +178,33 @@ async def stats():
         return pipeline.get_stats()
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to get stats: {str(e)}")
+
+
+@app.get("/quotes")
+async def get_quotes():
+    """Proxy endpoint for ZenQuotes API — returns 50 inspirational quotes."""
+    try:
+        resp = requests.get("https://zenquotes.io/api/quotes", timeout=5)
+        resp.raise_for_status()
+        data = resp.json()
+        # Filter placeholder quotes
+        return [q for q in data if q.get("a") != "zenquotes.io"]
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Failed to fetch quotes: {str(e)}")
+
+
+@app.get("/quotes/today")
+async def get_quote_of_the_day():
+    """Proxy endpoint for ZenQuotes Quote of the Day."""
+    try:
+        resp = requests.get("https://zenquotes.io/api/today", timeout=5)
+        resp.raise_for_status()
+        data = resp.json()
+        if data and data[0].get("a") != "zenquotes.io":
+            return data[0]
+        return {"q": "Every day is a new beginning.", "a": "Unknown"}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Failed to fetch quote: {str(e)}")
 
 
 if __name__ == "__main__":

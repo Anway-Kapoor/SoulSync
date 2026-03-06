@@ -1,0 +1,164 @@
+{
+  "timestamp": "2026-03-06T13:21:32.772646",
+  "num_queries": 8,
+  "results": [
+    {
+      "query": "How can I manage my anxiety?",
+      "response": "It sounds like you're looking for ways to manage anxiety, and it's completely understandable to seek out strategies for that.\n\nOne technique that can be very helpful for reducing anxiety is deep breat...",
+      "metrics": {
+        "context_relevance": 0.3253,
+        "answer_faithfulness": 0.3023,
+        "retrieval_precision": 1.0,
+        "retrieval_time_ms": 105.24,
+        "llm_generation_time_ms": 3895.84,
+        "total_time_ms": 4001.4,
+        "num_retrieved": 1,
+        "avg_retrieval_score": 0.3253,
+        "retrieval_scores": [
+          0.3253
+        ]
+      }
+    },
+    {
+      "query": "What are the symptoms of depression?",
+      "response": "It sounds like you're looking for information about the symptoms of depression, and I'm here to help provide that. It takes courage to seek out this kind of information, and please know that you're no...",
+      "metrics": {
+        "context_relevance": 0.6931,
+        "answer_faithfulness": 0.3216,
+        "retrieval_precision": 1.0,
+        "retrieval_time_ms": 64.88,
+        "llm_generation_time_ms": 4817.05,
+        "total_time_ms": 4882.35,
+        "num_retrieved": 1,
+        "avg_retrieval_score": 0.6931,
+        "retrieval_scores": [
+          0.6931
+        ]
+      }
+    },
+    {
+      "query": "I'm feeling stressed at work, what can I do?",
+      "response": "It sounds like you're going through a tough time feeling stressed at work, and I want you to know that it's completely understandable to feel that way. Many people experience work-related stress, and ...",
+      "metrics": {
+        "context_relevance": 0.0,
+        "answer_faithfulness": 0.004,
+        "retrieval_precision": 0.0,
+        "retrieval_time_ms": 80.27,
+        "llm_generation_time_ms": 4621.13,
+        "total_time_ms": 4701.85,
+        "num_retrieved": 0,
+        "avg_retrieval_score": 0.0,
+        "retrieval_scores": []
+      }
+    },
+    {
+      "query": "How does mindfulness help with mental health?",
+      "response": "It's wonderful that you're exploring how mindfulness can support mental health! It's a practice many find very helpful.\n\nBased on what you've shared, mindfulness is described as \"the practice of payin...",
+      "metrics": {
+        "context_relevance": 0.5151,
+        "answer_faithfulness": 0.3343,
+        "retrieval_precision": 1.0,
+        "retrieval_time_ms": 72.3,
+        "llm_generation_time_ms": 4012.05,
+        "total_time_ms": 4084.71,
+        "num_retrieved": 1,
+        "avg_retrieval_score": 0.5151,
+        "retrieval_scores": [
+          0.5151
+        ]
+      }
+    },
+    {
+      "query": "What are some good sleep hygiene practices?",
+      "response": "It sounds like you're looking for ways to improve your sleep, which is a wonderful step towards better well-being. Sleep plays such a crucial role in how we feel both mentally and physically.\n\nAccordi...",
+      "metrics": {
+        "context_relevance": 0.6946,
+        "answer_faithfulness": 0.1883,
+        "retrieval_precision": 1.0,
+        "retrieval_time_ms": 74.98,
+        "llm_generation_time_ms": 4198.17,
+        "total_time_ms": 4273.5,
+        "num_retrieved": 1,
+        "avg_retrieval_score": 0.6946,
+        "retrieval_scores": [
+          0.6946
+        ]
+      }
+    },
+    {
+      "query": "When should I seek professional help for mental health?",
+      "response": "It takes a lot of courage to consider when to reach out for support, and it's a really important question to ask.\n\nBased on the information provided, there are several key indicators that it might be ...",
+      "metrics": {
+        "context_relevance": 0.6046,
+        "answer_faithfulness": 0.3264,
+        "retrieval_precision": 1.0,
+        "retrieval_time_ms": 70.87,
+        "llm_generation_time_ms": 5329.88,
+        "total_time_ms": 5401.26,
+        "num_retrieved": 1,
+        "avg_retrieval_score": 0.6046,
+        "retrieval_scores": [
+          0.6046
+        ]
+      }
+    },
+    {
+      "query": "What is cognitive behavioral therapy?",
+      "response": "I apologize, but I'm having trouble generating a response right now. \n\nIf you're struggling with your mental health, please know that help is available:\n- National Suicide Prevention Lifeline: 988\n- C...",
+      "metrics": {
+        "context_relevance": 0.0,
+        "answer_faithfulness": 0.0,
+        "retrieval_precision": 0.0,
+        "retrieval_time_ms": 61.88,
+        "llm_generation_time_ms": 4084.18,
+        "total_time_ms": 0.0,
+        "num_retrieved": 0,
+        "avg_retrieval_score": 0.0,
+        "retrieval_scores": []
+      }
+    },
+    {
+      "query": "How can I build better social connections?",
+      "response": "I apologize, but I'm having trouble generating a response right now. \n\nIf you're struggling with your mental health, please know that help is available:\n- National Suicide Prevention Lifeline: 988\n- C...",
+      "metrics": {
+        "context_relevance": 0.3683,
+        "answer_faithfulness": 0.0,
+        "retrieval_precision": 1.0,
+        "retrieval_time_ms": 74.55,
+        "llm_generation_time_ms": 4043.32,
+        "total_time_ms": 0.0,
+        "num_retrieved": 1,
+        "avg_retrieval_score": 0.3683,
+        "retrieval_scores": [
+          0.3683
+        ]
+      }
+    }
+  ],
+  "aggregate": {
+    "num_queries": 8,
+    "context_relevance": {
+      "mean": 0.400125,
+      "std": 0.2632467461812206,
+      "min": 0.0,
+      "max": 0.6946
+    },
+    "answer_faithfulness": {
+      "mean": 0.1846125,
+      "std": 0.1482919370490183,
+      "min": 0.0,
+      "max": 0.3343
+    },
+    "retrieval_precision": {
+      "mean": 0.75,
+      "std": 0.4330127018922193,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "latency": {
+      "avg_total_ms": 3418.13375,
+      "avg_retrieval_ms": 75.62125,
+      "avg_llm_ms": 4375.202499999999
+    }
+  }
+}

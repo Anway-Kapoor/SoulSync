@@ -6,7 +6,7 @@ Handles data ingestion from external APIs and sources.
 Responsible for fetching mental health content and preparing it for processing.
 
 This module provides:
-1. API integration for mental health resources
+1. API integration for mental health resources (PubMed E-utilities)
 2. HTML and text cleaning
 3. Metadata extraction and normalization
 4. Data validation and quality checks
@@ -17,16 +17,18 @@ Usage:
     ingestion = MentalHealthDataIngestion()
     
     # Fetch from external APIs
-    raw_data = ingestion.fetch_from_api()
+    raw_data = ingestion.fetch_all()
     
     # Clean and normalize
-    cleaned_data = ingestion.clean_documents(raw_data)
+    cleaned_data = [doc for doc in raw_data if ingestion.validate_document(doc)]
 """
 
 import re
 import html
 import json
+import time
 import requests
+import xml.etree.ElementTree as ET
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 from dataclasses import dataclass, asdict
@@ -63,8 +65,14 @@ class MentalHealthDataIngestion:
     Data ingestion pipeline for mental health content.
     
     Fetches, validates, and normalizes mental health resources
-    from various sources including APIs, files, and web scraping.
+    from PubMed E-utilities (NCBI), local files, and other sources.
     """
+    
+    # PubMed E-utilities base URL
+    PUBMED_BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+    
+    # Rate limit delay (seconds) — free tier allows 3 req/sec
+    RATE_LIMIT_DELAY = 0.4
     
     # Topic categories for classification
     MENTAL_HEALTH_TOPICS = [
@@ -80,6 +88,18 @@ class MentalHealthDataIngestion:
         "relationships",
         "general"
     ]
+    
+    # PubMed search queries mapped to topics
+    PUBMED_TOPIC_QUERIES = {
+        "anxiety": "anxiety disorders treatment self-help",
+        "depression": "depression coping strategies self-help",
+        "stress": "stress management techniques mindfulness",
+        "mindfulness": "mindfulness meditation mental health benefits",
+        "therapy": "cognitive behavioral therapy techniques",
+        "sleep": "sleep hygiene mental health",
+        "crisis": "mental health crisis intervention support",
+        "self_care": "self care mental wellness strategies",
+    }
     
     def __init__(self, cache_dir: Optional[str] = None):
         """
@@ -118,7 +138,7 @@ class MentalHealthDataIngestion:
         text = re.sub(r'<[^>]+>', ' ', text)
         
         # Remove URLs (keep the text, remove the link)
-        text = re.sub(r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+', '', text)
+        text = re.sub(r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+', '', text)
         
         # Remove email addresses
         text = re.sub(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b', '', text)
@@ -188,86 +208,242 @@ class MentalHealthDataIngestion:
         
         return True
     
-    def fetch_from_healthline_api(self) -> List[Document]:
+    # ----------------------------------------------------------------
+    # PubMed E-utilities API Integration
+    # ----------------------------------------------------------------
+    
+    def _pubmed_search(self, query: str, max_results: int = 5) -> List[str]:
         """
-        Fetch mental health articles from Healthline API (placeholder).
+        Search PubMed for article IDs matching a query (ESearch).
         
-        Note: This is a placeholder. In production, you would:
-        1. Register for API access
-        2. Implement proper authentication
-        3. Handle rate limiting
-        4. Implement caching
-        
+        Args:
+            query: Search query string.
+            max_results: Maximum number of results to return.
+            
         Returns:
-            List of Document objects.
+            List of PubMed article IDs (PMIDs).
         """
-        # Placeholder implementation
-        # In production, replace with actual API calls
-        print("Note: Using placeholder data. Implement actual API integration.")
+        url = f"{self.PUBMED_BASE_URL}/esearch.fcgi"
+        params = {
+            "db": "pubmed",
+            "term": query,
+            "retmax": max_results,
+            "retmode": "json",
+            "sort": "relevance",
+        }
         
-        placeholder_data = [
-            {
-                "title": "Understanding Anxiety Disorders",
-                "content": "Anxiety disorders are the most common mental health condition. They involve persistent worry and fear that interferes with daily activities. Common types include generalized anxiety disorder (GAD), panic disorder, and social anxiety disorder. Treatment options include therapy, medication, and lifestyle changes.",
-                "topic": "anxiety",
-                "url": "https://www.healthline.com/health/anxiety"
-            },
-            {
-                "title": "Recognizing Depression Symptoms", 
-                "content": "Depression is more than just feeling sad. It's a serious medical condition that affects your thoughts, feelings, and behaviors. Key symptoms include persistent sadness, loss of interest in activities, changes in sleep and appetite, fatigue, and difficulty concentrating. If you experience these symptoms for more than two weeks, consult a healthcare provider.",
-                "topic": "depression",
-                "url": "https://www.healthline.com/health/depression"
-            }
-        ]
+        response = requests.get(url, params=params, timeout=15)
+        response.raise_for_status()
         
+        data = response.json()
+        pmids = data.get("esearchresult", {}).get("idlist", [])
+        
+        return pmids
+    
+    def _pubmed_fetch(self, pmids: List[str]) -> List[Dict[str, Any]]:
+        """
+        Fetch article details from PubMed by IDs (EFetch).
+        
+        Parses the XML response to extract title, abstract, journal,
+        keywords, and DOI for each article.
+        
+        Args:
+            pmids: List of PubMed article IDs.
+            
+        Returns:
+            List of article dicts with keys: title, abstract, journal,
+            keywords, doi, pmid, url.
+        """
+        if not pmids:
+            return []
+        
+        url = f"{self.PUBMED_BASE_URL}/efetch.fcgi"
+        params = {
+            "db": "pubmed",
+            "id": ",".join(pmids),
+            "retmode": "xml",
+            "rettype": "abstract",
+        }
+        
+        response = requests.get(url, params=params, timeout=30)
+        response.raise_for_status()
+        
+        return self._parse_pubmed_xml(response.text)
+    
+    def _parse_pubmed_xml(self, xml_text: str) -> List[Dict[str, Any]]:
+        """
+        Parse PubMed EFetch XML response into article dicts.
+        
+        Args:
+            xml_text: Raw XML string from EFetch.
+            
+        Returns:
+            List of parsed article dicts.
+        """
+        articles = []
+        
+        try:
+            root = ET.fromstring(xml_text)
+        except ET.ParseError as e:
+            print(f"Error parsing PubMed XML: {e}")
+            return []
+        
+        for article_elem in root.findall(".//PubmedArticle"):
+            try:
+                article = self._parse_single_article(article_elem)
+                if article:
+                    articles.append(article)
+            except Exception as e:
+                print(f"Error parsing article: {e}")
+                continue
+        
+        return articles
+    
+    def _parse_single_article(self, article_elem) -> Optional[Dict[str, Any]]:
+        """
+        Parse a single <PubmedArticle> XML element.
+        
+        Args:
+            article_elem: XML element for one PubMed article.
+            
+        Returns:
+            Dict with article fields, or None if abstract is missing.
+        """
+        citation = article_elem.find(".//MedlineCitation")
+        if citation is None:
+            return None
+        
+        # PMID
+        pmid_elem = citation.find("PMID")
+        pmid = pmid_elem.text if pmid_elem is not None else ""
+        
+        # Title
+        title_elem = citation.find(".//ArticleTitle")
+        title = title_elem.text if title_elem is not None else ""
+        
+        # Abstract — may have multiple <AbstractText> sections
+        abstract_parts = []
+        for abstract_text in citation.findall(".//Abstract/AbstractText"):
+            label = abstract_text.get("Label", "")
+            # Get all text including tail from child elements
+            text = "".join(abstract_text.itertext()).strip()
+            if label and text:
+                abstract_parts.append(f"{label}: {text}")
+            elif text:
+                abstract_parts.append(text)
+        
+        abstract = " ".join(abstract_parts)
+        
+        if not abstract:
+            return None  # Skip articles without abstracts
+        
+        # Journal
+        journal_elem = citation.find(".//Journal/Title")
+        journal = journal_elem.text if journal_elem is not None else ""
+        
+        # Keywords
+        keywords = []
+        for kw in citation.findall(".//KeywordList/Keyword"):
+            if kw.text:
+                keywords.append(kw.text)
+        
+        # DOI
+        doi = ""
+        for article_id in article_elem.findall(".//ArticleIdList/ArticleId"):
+            if article_id.get("IdType") == "doi":
+                doi = article_id.text or ""
+                break
+        
+        return {
+            "pmid": pmid,
+            "title": title,
+            "abstract": abstract,
+            "journal": journal,
+            "keywords": keywords,
+            "doi": doi,
+            "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid else None,
+        }
+    
+    def fetch_from_pubmed(
+        self,
+        topic: str,
+        query: str,
+        max_results: int = 5
+    ) -> List[Document]:
+        """
+        Fetch mental health articles from PubMed for a given topic.
+        
+        Uses the NCBI E-utilities API (free, no auth required):
+          1. ESearch to find article IDs matching the query
+          2. EFetch to retrieve full abstracts + metadata
+        
+        Args:
+            topic: Mental health topic category.
+            query: PubMed search query string.
+            max_results: Max articles to fetch per topic.
+            
+        Returns:
+            List of Document objects with real article content.
+        """
+        print(f"  Searching PubMed for '{topic}': {query}")
+        
+        # Step 1: Search for article IDs
+        pmids = self._pubmed_search(query, max_results)
+        
+        if not pmids:
+            print(f"  No results found for topic '{topic}'")
+            return []
+        
+        # Rate limit
+        time.sleep(self.RATE_LIMIT_DELAY)
+        
+        # Step 2: Fetch full article details
+        articles = self._pubmed_fetch(pmids)
+        
+        # Step 3: Convert to Document objects
         documents = []
-        for item in placeholder_data:
+        for article in articles:
+            # Combine title + abstract for richer content
+            full_text = f"{article['title']}. {article['abstract']}"
+            
             doc = Document(
-                text=self.clean_text(item["content"]),
-                source="healthline_api",
-                topic=item["topic"],
-                url=item.get("url"),
+                text=self.clean_text(full_text),
+                source=f"pubmed:{article.get('journal', 'unknown')}",
+                topic=topic,
+                url=article.get("url"),
                 timestamp=datetime.now().isoformat(),
-                metadata={"title": item.get("title")}
+                metadata={
+                    "title": article.get("title"),
+                    "pmid": article.get("pmid"),
+                    "doi": article.get("doi"),
+                    "journal": article.get("journal"),
+                    "keywords": article.get("keywords", []),
+                }
             )
             documents.append(doc)
         
+        print(f"  Fetched {len(documents)} articles for '{topic}'")
         return documents
     
-    def fetch_from_nimh(self) -> List[Document]:
+    def fetch_from_pubmed_nimh(self, max_results: int = 5) -> List[Document]:
         """
-        Fetch content from NIMH (National Institute of Mental Health).
+        Fetch NIMH-affiliated articles from PubMed.
         
-        Note: Placeholder implementation. In production:
-        1. Use official NIMH APIs or web scraping (with permission)
-        2. Respect robots.txt and rate limits
-        3. Cache responses
+        Filters by NIMH affiliation to get articles specifically from
+        the National Institute of Mental Health.
+        
+        Args:
+            max_results: Max articles to fetch.
         
         Returns:
             List of Document objects.
         """
-        print("Note: Using placeholder NIMH data.")
-        
-        placeholder_data = [
-            {
-                "title": "What is Mental Health?",
-                "content": "Mental health includes our emotional, psychological, and social well-being. It affects how we think, feel, and act. It also helps determine how we handle stress, relate to others, and make choices. Mental health is important at every stage of life, from childhood and adolescence through adulthood.",
-                "topic": "general"
-            }
-        ]
-        
-        documents = []
-        for item in placeholder_data:
-            doc = Document(
-                text=self.clean_text(item["content"]),
-                source="nimh",
-                topic=item["topic"],
-                timestamp=datetime.now().isoformat(),
-                metadata={"title": item.get("title")}
-            )
-            documents.append(doc)
-        
-        return documents
+        query = "nimh[affiliation] mental health treatment review"
+        return self.fetch_from_pubmed(
+            topic="general",
+            query=query,
+            max_results=max_results
+        )
     
     def load_from_json(self, json_path: str) -> List[Document]:
         """
@@ -352,29 +528,42 @@ class MentalHealthDataIngestion:
     
     def fetch_all(self) -> List[Document]:
         """
-        Fetch documents from all configured sources.
+        Fetch documents from all configured PubMed topic queries.
+        
+        Iterates through PUBMED_TOPIC_QUERIES, fetches articles for
+        each topic, and combines all results. Includes rate limiting
+        between requests.
         
         Returns:
-            Combined list of all fetched documents.
+            Combined list of all fetched and validated documents.
         """
         all_documents = []
         
-        print("Fetching documents from all sources...")
+        print("Fetching documents from PubMed E-utilities API...")
+        print(f"Topics to fetch: {list(self.PUBMED_TOPIC_QUERIES.keys())}\n")
         
-        # Fetch from APIs
-        try:
-            healthline_docs = self.fetch_from_healthline_api()
-            all_documents.extend(healthline_docs)
-            print(f"Fetched {len(healthline_docs)} documents from Healthline")
-        except Exception as e:
-            print(f"Error fetching from Healthline: {e}")
+        # Fetch from PubMed for each topic
+        for topic, query in self.PUBMED_TOPIC_QUERIES.items():
+            try:
+                docs = self.fetch_from_pubmed(topic=topic, query=query, max_results=5)
+                all_documents.extend(docs)
+            except requests.RequestException as e:
+                print(f"  Error fetching '{topic}' from PubMed: {e}")
+            except Exception as e:
+                print(f"  Unexpected error for '{topic}': {e}")
+            
+            # Rate limit between topics
+            time.sleep(self.RATE_LIMIT_DELAY)
         
+        # Fetch NIMH-specific articles
         try:
-            nimh_docs = self.fetch_from_nimh()
+            print("\n  Fetching NIMH-affiliated articles...")
+            nimh_docs = self.fetch_from_pubmed_nimh(max_results=5)
             all_documents.extend(nimh_docs)
-            print(f"Fetched {len(nimh_docs)} documents from NIMH")
+        except requests.RequestException as e:
+            print(f"  Error fetching NIMH articles: {e}")
         except Exception as e:
-            print(f"Error fetching from NIMH: {e}")
+            print(f"  Unexpected error for NIMH: {e}")
         
         # Validate all documents
         valid_documents = [doc for doc in all_documents if self.validate_document(doc)]
@@ -453,13 +642,15 @@ if __name__ == "__main__":
     print(f"Original: {dirty_text[:100]}...")
     print(f"Cleaned: {clean_text}")
     
-    # Test document fetching
-    print("\n--- Fetching Documents ---")
+    # Test document fetching from PubMed
+    print("\n--- Fetching Documents from PubMed ---")
     documents = ingestion.fetch_all()
     
-    for i, doc in enumerate(documents[:3], 1):
+    for i, doc in enumerate(documents[:5], 1):
         print(f"\n{i}. [{doc.topic}] from {doc.source}")
-        print(f"   Text: {doc.text[:100]}...")
+        print(f"   Title: {doc.metadata.get('title', 'N/A')[:80]}")
+        print(f"   Text: {doc.text[:120]}...")
+        print(f"   URL: {doc.url}")
         print(f"   Valid: {ingestion.validate_document(doc)}")
     
     # Test caching

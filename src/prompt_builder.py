@@ -127,12 +127,13 @@ You are not alone. These trained counselors are ready to help you right now."""
 **INSTRUCTIONS:**
 Based on the context above, provide a helpful and empathetic response following these rules:
 
-1. **Use the Context**: Ground your answer in the provided information
+1. **Use the Context**: Ground your answer directly in the provided information. Use specific terms, facts, and phrases from the context.
 2. **Be Honest**: If the context doesn't cover the question, say so and provide general supportive guidance
 3. **Be Supportive**: Acknowledge feelings and show understanding
 4. **Be Practical**: Offer actionable information when appropriate
 5. **Recommend Help**: For serious concerns, encourage professional consultation
 6. **Be Safe**: Never diagnose, prescribe, or provide medical advice
+7. **Cite Sources**: Reference the specific context when making claims (e.g., "According to research..." or "Studies show...")
 
 Remember: Your goal is to be a supportive, informative resource while respecting professional boundaries."""
 

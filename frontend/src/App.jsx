@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import Hero from './components/Hero'
 import Features from './components/Features'
 import HowItWorks from './components/HowItWorks'
+import DailyQuotes from './components/DailyQuotes'
 import FAQ from './components/FAQ'
 import Footer from './components/Footer'
 import ChatModal from './components/ChatModal'
+import BreathingTimer from './pages/BreathingTimer'
 
-function App() {
+function HomePage() {
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const navigate = useNavigate()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -36,11 +40,12 @@ function App() {
           </motion.div>
           
           <div className="hidden md:flex items-center gap-4">
-            {['About', 'Services', 'Blog', 'FAQ'].map((item, index) => (
+            {['About', 'Quotes', 'Breathe', 'FAQ'].map((item, index) => (
               <motion.a 
                 key={item}
-                href={`#${item.toLowerCase()}`}
-                className="px-5 py-2.5 bg-[#5d1a3d] text-white rounded-full text-sm font-semibold hover:bg-[#4a1531] transition-all duration-300"
+                href={item === 'Breathe' ? undefined : `#${item.toLowerCase()}`}
+                onClick={item === 'Breathe' ? (e) => { e.preventDefault(); navigate('/breathing-timer') } : undefined}
+                className="px-5 py-2.5 bg-[#5d1a3d] text-white rounded-full text-sm font-semibold hover:bg-[#4a1531] transition-all duration-300 cursor-pointer"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
@@ -70,6 +75,7 @@ function App() {
         <Hero onStartChat={() => setIsChatOpen(true)} />
         <Features />
         <HowItWorks />
+        <DailyQuotes />
         <FAQ />
       </main>
 
@@ -77,6 +83,15 @@ function App() {
       
       <ChatModal isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
     </div>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/breathing-timer" element={<BreathingTimer />} />
+    </Routes>
   )
 }
 

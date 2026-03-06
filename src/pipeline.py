@@ -28,6 +28,7 @@ Usage:
 """
 
 import logging
+import time
 from typing import Dict, Any, List, Optional, Tuple
 from pathlib import Path
 
@@ -129,7 +130,7 @@ class ProductionRAGPipeline:
             vector_store=self.vector_store,
             embedding_model=self.embedding_model,
             default_top_k=self.config.retrieval_top_k,
-            min_score=0.4
+            min_score=0.2
         )
         
         # 4. Prompt Builder
@@ -154,9 +155,9 @@ class ProductionRAGPipeline:
         # 7. Text Chunker
         self.logger.info("Setting up text chunker...")
         self.chunker = TextChunker(
-            chunk_size=300,
-            overlap=50,
-            min_chunk_size=50
+            chunk_size=150,
+            overlap=30,
+            min_chunk_size=30
         )
         
         # 8. Data Ingestion
@@ -231,7 +232,7 @@ class ProductionRAGPipeline:
         question: str,
         conversation_history: Optional[List[ConversationMessage]] = None,
         top_k: Optional[int] = None,
-        use_reranking: bool = False
+        use_reranking: bool = True
     ) -> Tuple[str, Dict[str, Any]]:
         """
         Process a user query through the full RAG pipeline.
@@ -254,13 +255,19 @@ class ProductionRAGPipeline:
         """
         self.logger.info(f"Processing query: {question[:100]}...")
         
+        # Start total timing
+        total_start_time = time.perf_counter()
+        
         metadata = {
             "query": question,
             "timestamp": None,
             "crisis_detected": False,
             "retrieval_count": 0,
             "llm_called": False,
-            "error": None
+            "error": None,
+            "retrieval_time_ms": 0.0,
+            "llm_generation_time_ms": 0.0,
+            "total_time_ms": 0.0
         }
         
         try:
@@ -279,6 +286,8 @@ class ProductionRAGPipeline:
             
             # Step 2: Semantic Retrieval
             self.logger.info("Retrieving relevant context...")
+            retrieval_start_time = time.perf_counter()
+            
             k = top_k or self.config.retrieval_top_k
             
             if use_reranking:
@@ -292,8 +301,10 @@ class ProductionRAGPipeline:
                     top_k=k
                 )
             
+            metadata["retrieval_time_ms"] = (time.perf_counter() - retrieval_start_time) * 1000
             metadata["retrieval_count"] = len(results)
             metadata["retrieval_scores"] = [r.score for r in results]
+            metadata["retrieved_texts"] = [r.text for r in results]
             
             # Format context
             context = self.retriever.format_context(results)
@@ -318,8 +329,11 @@ class ProductionRAGPipeline:
             
             self.logger.info("Generating response with LLM...")
             metadata["llm_called"] = True
+            llm_start_time = time.perf_counter()
             
             generation_result = self.llm.generate(prompt)
+            
+            metadata["llm_generation_time_ms"] = (time.perf_counter() - llm_start_time) * 1000
             
             if not generation_result.success:
                 self.logger.error(f"LLM generation failed: {generation_result.error}")
@@ -341,6 +355,10 @@ class ProductionRAGPipeline:
             
             # Add disclaimer
             final_response = self.prompt_builder.add_disclaimer(final_response)
+            
+            # Record total time
+            metadata["total_time_ms"] = (time.perf_counter() - total_start_time) * 1000
+            metadata["context"] = context  # Store context for metrics
             
             self.logger.info("Query processed successfully")
             return final_response, metadata
